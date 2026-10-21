@@ -391,9 +391,10 @@ html,body{height:100%;background:var(--bg);font-family:var(--font);color:var(--t
   <div id="screen-admin" class="screen">
     <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px 0">
       <span style="font-size:11px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.05em">Solicitudes de turnos</span>
-      <div style="display:flex;gap:8px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
         <button onclick="abrirCrearTurno()" style="font-size:12px;color:var(--teal-dd);background:var(--teal-l);border:1px solid var(--teal);border-radius:20px;padding:4px 12px;cursor:pointer;font-family:var(--font)">＋ Nuevo turno</button>
         <button onclick="abrirInformeTurnos()" style="font-size:12px;color:#993C1D;background:#FAECE7;border:1px solid #F0997B;border-radius:20px;padding:4px 12px;cursor:pointer;font-family:var(--font)">📄 Informe</button>
+        <button onclick="abrirInformeLibres()" style="font-size:12px;color:#085041;background:#9FE1CB;border:1px solid #1D9E75;border-radius:20px;padding:4px 12px;cursor:pointer;font-family:var(--font)">🟢 Libres</button>
         <button onclick="cerrarSesionAdmin()" style="font-size:12px;color:var(--coral);background:none;border:none;cursor:pointer;font-family:var(--font)">🔒 Cerrar sesión</button>
       </div>
     </div>
@@ -433,6 +434,22 @@ html,body{height:100%;background:var(--bg);font-family:var(--font);color:var(--t
 
 
 
+
+
+<!-- MODAL INFORME LIBRES -->
+<div class="modal-bg hidden" id="modal-libres">
+  <div class="modal">
+    <h3>🟢 Turnos disponibles</h3>
+    <p style="font-size:13px;color:#5F5E5A;margin-bottom:14px">
+      Genera un informe visual con los turnos que están libres ahora, organizado por punto: ideal para compartir y animar a los hermanos a cubrirlos.
+    </p>
+    <div id="libres-resultado" style="display:none;margin-bottom:14px"></div>
+    <div class="modal-btns">
+      <button class="btn-sec" onclick="cerrarModal('modal-libres')">Cerrar</button>
+      <button class="btn-teal" id="btn-generar-libres" onclick="generarInformeLibres()">Generar informe</button>
+    </div>
+  </div>
+</div>
 
 <!-- MODAL INFORME TURNOS -->
 <div class="modal-bg hidden" id="modal-informe">
@@ -1096,6 +1113,54 @@ function generarInformeTurnos() {
         + '<a href="' + res.xlsx_url + '" target="_blank" '
         + 'style="display:block;padding:11px;background:#1D9E75;color:white;text-align:center;border-radius:8px;text-decoration:none;font-weight:500;font-size:14px">'
         + '⬇ Descargar Excel</a>';
+    }).catch(function(){
+      btn.disabled = false;
+      btn.textContent = "Generar informe";
+      toast("Sin conexión. Intenta de nuevo.");
+    });
+}
+
+
+
+// ── INFORME TURNOS LIBRES (ADMIN) ──────────────────────────
+function abrirInformeLibres() {
+  var res = document.getElementById("libres-resultado");
+  res.style.display = "none";
+  res.innerHTML = "";
+  var btn = document.getElementById("btn-generar-libres");
+  btn.textContent = "Generar informe";
+  btn.disabled = false;
+  document.getElementById("modal-libres").classList.remove("hidden");
+}
+
+function generarInformeLibres() {
+  var btn = document.getElementById("btn-generar-libres");
+  btn.disabled = true;
+  btn.textContent = "Generando...";
+
+  api({action:"generarInformeLibres", clave:adminClave})
+    .then(function(res){
+      btn.disabled = false;
+      btn.textContent = "Generar de nuevo";
+      if (!res.ok) { toast("Error: " + res.error); return; }
+
+      var r = res.resumen;
+      var cont = document.getElementById("libres-resultado");
+      cont.style.display = "block";
+      var resumenHTML = r.libres === 0
+        ? '<div style="font-weight:600">🎉 ¡Todos los turnos están cubiertos!</div>'
+        : '<div style="font-weight:600;margin-bottom:6px">✓ Informe generado · ' + r.fecha + '</div>'
+          + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">'
+          + '<span>🟢 ' + r.libres + ' turnos libres</span>'
+          + '<span>📍 ' + r.puntos + ' puntos</span>'
+          + '<span>📊 ' + r.cobertura + '% cubierto</span>'
+          + '</div>';
+      cont.innerHTML =
+        '<div style="background:#E1F5EE;border-radius:8px;padding:12px;margin-bottom:12px;font-size:13px;color:#085041">'
+        + resumenHTML + '</div>'
+        + '<a href="' + res.pdf_url + '" target="_blank" '
+        + 'style="display:block;padding:11px;background:#0F6E56;color:white;text-align:center;border-radius:8px;text-decoration:none;font-weight:500;font-size:14px">'
+        + '⬇ Descargar PDF</a>';
     }).catch(function(){
       btn.disabled = false;
       btn.textContent = "Generar informe";
