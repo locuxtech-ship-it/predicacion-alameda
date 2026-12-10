@@ -292,20 +292,9 @@ html,body{height:100%;background:var(--bg);font-family:var(--font);color:var(--t
       <div class="form-title">📝 Registrar novedad del turno</div>
       <div class="form-group">
         <label>Fecha del turno *</label>
-        <input type="date" id="nov-fecha">
-      </div>
-      <div class="form-group">
-        <label>Día de la semana *</label>
-        <select id="nov-dia" onchange="onNovDiaCambia()">
-          <option value="">Selecciona el día...</option>
-          <option>Lunes</option>
-          <option>Martes</option>
-          <option>Miercoles</option>
-          <option>Jueves</option>
-          <option>Viernes</option>
-          <option>Sábado</option>
-          <option>Domingo</option>
-        </select>
+        <input type="date" id="nov-fecha" onchange="onNovFechaCambia()">
+        <div id="nov-dia-label" style="margin-top:6px;font-size:13px;color:var(--teal-d);font-weight:500"></div>
+        <input type="hidden" id="nov-dia">
       </div>
       <div class="form-group">
         <label>Punto exhibidor *</label>
@@ -668,6 +657,7 @@ function showScreen(id, btn) {
   if (btn) btn.classList.add("active");
   if (id === "historial" && novedadesCache.length === 0) cargarHistorial();
   if (id === "custodia") cargarCustodia();
+  if (id === "novedad" && !document.getElementById("nov-punto").value) onNovFechaCambia();
   if (id === "estadisticas") cargarEstadisticas();
 }
 
@@ -795,6 +785,7 @@ function cargarTurnos() {
     todosLosTurnos = res.data;
     actualizarStats();
     renderTurnos(todosLosTurnos);
+    if (!document.getElementById("nov-punto").value) onNovFechaCambia();
   }).catch(function(){
     document.getElementById("lista-turnos").innerHTML = '<div class="empty">Sin conexión. Verifica tu internet.</div>';
   });
@@ -903,6 +894,7 @@ function enviarNovedad() {
 
   var dia = document.getElementById("nov-dia").value;
   if (!fecha || !dia || !punto || !horario) { toast("Selecciona fecha, día, punto y horario"); return; }
+  if (novedadDuplicada) { toast("⚠ Este turno ya tiene su novedad registrada en esa fecha."); return; }
   if (!nombre) { toast("No se encontró participante para este turno. Verifica el día y punto seleccionados."); return; }
 
   var btn = document.getElementById("btn-enviar-novedad");
@@ -928,7 +920,7 @@ function enviarNovedad() {
       if (res.ok) {
         mostrarGracias(nombre);
         document.getElementById("nov-nombre").value = "";
-        document.getElementById("nov-fecha").valueAsDate = new Date();
+        setFechaHoy();
         document.getElementById("nov-dia").value = "";
         document.getElementById("nov-punto").innerHTML = '<option value="">Primero selecciona el día...</option>';
         document.getElementById("nov-horario").innerHTML = '<option value="">Primero selecciona el punto...</option>';
@@ -941,8 +933,9 @@ function enviarNovedad() {
         wrap.style.borderColor = "var(--gray-ll)";
         document.querySelectorAll('input[name="cumplido"], input[name="curso"]').forEach(function(r){ r.checked = false; });
         novedadesCache = [];
+        onNovFechaCambia();
       } else {
-        toast("Error: " + (res.error || "desconocido"));
+        toast((res.duplicado ? "⚠ " : "Error: ") + (res.error || "desconocido"), 5000);
       }
     }).catch(function(){
       btn.disabled = false; btn.textContent = "Enviar registro";
@@ -1059,7 +1052,7 @@ function confirmarSolicitud() {
         // Marcar el turno visualmente como "en proceso" en la lista
         marcarTurnoEnProceso(turnoSeleccionado.id);
       }
-      toast(res.ok ? "✓ " + res.mensaje : "Error: " + res.error, 4500);
+      toast(res.ok ? "✓ " + res.mensaje : (res.duplicado ? "⚠ " : "Error: ") + res.error, 4500);
     }).catch(function(){
       btn.disabled = false;
       btn.textContent = "Enviar solicitud";
@@ -1308,6 +1301,91 @@ function renderCustodia(lista) {
   }).join("");
 }
 
+// ── NOVEDAD: la fecha define el día ────────────────────────
+var novedadDuplicada = false;
+var chequeoToken = 0;
+
+function normDiaJS(s) {
+  return String(s || "").toLowerCase()
+    .replace(/[áàä]/g, "a").replace(/[éèë]/g, "e").replace(/[íìï]/g, "i")
+    .replace(/[óòö]/g, "o").replace(/[úùü]/g, "u").trim();
+}
+
+// Fecha de hoy en hora LOCAL (valueAsDate usa UTC y en la noche mostraría mañana)
+function setFechaHoy() {
+  var d = new Date();
+  var m = ("0" + (d.getMonth() + 1)).slice(-2);
+  var dd = ("0" + d.getDate()).slice(-2);
+  document.getElementById("nov-fecha").value = d.getFullYear() + "-" + m + "-" + dd;
+}
+
+function resetDuplicado() {
+  chequeoToken++;
+  novedadDuplicada = false;
+  var btn = document.getElementById("btn-enviar-novedad");
+  if (btn) btn.disabled = false;
+}
+
+function onNovFechaCambia() {
+  resetDuplicado();
+  var f = document.getElementById("nov-fecha").value;
+  var hid = document.getElementById("nov-dia");
+  var lbl = document.getElementById("nov-dia-label");
+  var selPunto = document.getElementById("nov-punto");
+
+  if (!f) {
+    hid.value = "";
+    lbl.textContent = "";
+    selPunto.innerHTML = '<option value="">Primero selecciona la fecha...</option>';
+    document.getElementById("nov-horario").innerHTML = '<option value="">Primero selecciona el punto...</option>';
+    return;
+  }
+  var p = f.split("-");
+  var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+  var nombres = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+  var dia = nombres[d.getDay()];
+  hid.value = dia;
+  lbl.textContent = "📅 " + dia;
+
+  if (!todosLosTurnos.length) {
+    selPunto.innerHTML = '<option value="">Cargando turnos...</option>';
+    return;
+  }
+  onNovDiaCambia();
+}
+
+// Aviso anticipado: ¿ya se registró este turno en esta fecha?
+function verificarNovedadDuplicada() {
+  var fecha = document.getElementById("nov-fecha").value;
+  var punto = document.getElementById("nov-punto").value;
+  var horario = document.getElementById("nov-horario").value;
+  if (!fecha || !punto || !horario) return;
+  var token = ++chequeoToken;
+  api({action: "novedadExiste", fecha: fecha, punto: punto, horario: horario})
+    .then(function (res) {
+      if (token !== chequeoToken) return;
+      if (res.ok && res.existe) {
+        novedadDuplicada = true;
+        document.getElementById("btn-enviar-novedad").disabled = true;
+        var wrap = document.getElementById("nov-nombre-wrap");
+        wrap.innerHTML = '<span style="color:#BA7517;font-weight:500">⚠ Ya se registró la novedad de este turno en esa fecha. No hace falta enviarla de nuevo.</span>';
+        wrap.style.background = "var(--amber-l)";
+        wrap.style.borderColor = "var(--amber-ll)";
+      }
+    }).catch(function () { /* si falla, el servidor igual valida al enviar */ });
+}
+
+function onNovPuntoCambia() {
+  resetDuplicado();
+  onNovPuntoCambiaBase();
+}
+
+function onNovHorarioCambia() {
+  resetDuplicado();
+  onNovHorarioCambiaBase();
+  verificarNovedadDuplicada();
+}
+
 // ── AUTOCOMPLETADO FORMULARIO NOVEDAD ──────────────────────
 var turnosNovedad = []; // cache de turnos para el formulario
 
@@ -1329,7 +1407,7 @@ function onNovDiaCambia() {
   // Filtrar puntos disponibles para ese día desde todosLosTurnos
   var puntosDelDia = [];
   todosLosTurnos.forEach(function(t){
-    if (t.dia === dia && t.estado === "asignado" && puntosDelDia.indexOf(t.lugar) === -1) {
+    if (normDiaJS(t.dia) === normDiaJS(dia) && t.estado === "asignado" && puntosDelDia.indexOf(t.lugar) === -1) {
       puntosDelDia.push(t.lugar);
     }
   });
@@ -1343,7 +1421,7 @@ function onNovDiaCambia() {
     + puntosDelDia.map(function(p){ return '<option value="' + p + '">' + p + '</option>'; }).join("");
 }
 
-function onNovPuntoCambia() {
+function onNovPuntoCambiaBase() {
   var dia   = document.getElementById("nov-dia").value;
   var punto = document.getElementById("nov-punto").value;
   var selHorario = document.getElementById("nov-horario");
@@ -1357,7 +1435,7 @@ function onNovPuntoCambia() {
   // Filtrar horarios disponibles para ese día y punto
   var horariosDelPunto = [];
   todosLosTurnos.forEach(function(t){
-    if (t.dia === dia && t.lugar === punto && t.estado === "asignado"
+    if (normDiaJS(t.dia) === normDiaJS(dia) && t.lugar === punto && t.estado === "asignado"
         && horariosDelPunto.indexOf(t.horario) === -1) {
       horariosDelPunto.push(t.horario);
     }
@@ -1367,7 +1445,7 @@ function onNovPuntoCambia() {
     + horariosDelPunto.map(function(h){ return '<option value="' + h + '">' + h + '</option>'; }).join("");
 }
 
-function onNovHorarioCambia() {
+function onNovHorarioCambiaBase() {
   var dia     = document.getElementById("nov-dia").value;
   var punto   = document.getElementById("nov-punto").value;
   var horario = document.getElementById("nov-horario").value;
@@ -1379,7 +1457,7 @@ function onNovHorarioCambia() {
   // Buscar el turno exacto y extraer persona_1
   var turnoEncontrado = null;
   todosLosTurnos.forEach(function(t){
-    if (t.dia === dia && t.lugar === punto && t.horario === horario && t.estado === "asignado") {
+    if (normDiaJS(t.dia) === normDiaJS(dia) && t.lugar === punto && t.horario === horario && t.estado === "asignado") {
       turnoEncontrado = t;
     }
   });
@@ -1524,7 +1602,7 @@ function confirmarEdicion() {
     btn.textContent = "Enviar cambio";
     btn.style.opacity = "1";
     cerrarModal("modal-editar");
-    toast(res.ok ? "✓ " + res.mensaje : "Error: " + res.error, 4500);
+    toast(res.ok ? "✓ " + res.mensaje : (res.duplicado ? "⚠ " : "Error: ") + res.error, 4500);
     if (res.ok) cargarTurnos();
   }).catch(function(){
     btn.disabled = false;
@@ -1591,7 +1669,7 @@ function confirmarLiberacion() {
       btn.textContent = "Solicitar liberación";
       btn.style.opacity = "1";
       cerrarModal("modal-liberar");
-      toast(res.ok ? "✓ " + res.mensaje : "Error: " + res.error, 4500);
+      toast(res.ok ? "✓ " + res.mensaje : (res.duplicado ? "⚠ " : "Error: ") + res.error, 4500);
     }).catch(function(){
       btn.disabled = false;
       btn.textContent = "Solicitar liberación";
@@ -1721,7 +1799,8 @@ document.querySelectorAll(".modal-bg").forEach(function(m){
 });
 
 // Fecha de hoy por defecto en el formulario
-document.getElementById("nov-fecha").valueAsDate = new Date();
+setFechaHoy();
+onNovFechaCambia();
 
 // Cargar turnos y configuración dinámica al inicio
 cargarTurnos();
