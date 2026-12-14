@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Sistema de turnos para la predicación con exhibidores · Alameda del Río">
 <meta name="twitter:image" content="https://locuxtech-ship-it.github.io/predicacion-alameda/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
 <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,AAABAAEAEBAAAAAAIADFAAAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAQAAAAEAgGAAAAH/P/YQAAAIxJREFUeJxjlJ1X+p+BRPDpwkMGBgYGho+TVjEykaoZGfDnhf1nQRY4El6JU7HNynas4nADjoRX4lSETx5ugM3K9iHqAngs4NOMTx5ugByXIF4DcMmzEKMIH6AoIVHPgEeJXWQbwMLAwMAgN7+M4VFiF4Pc/DKsivDJMVKSGxkYGBgYGRgguYpUQ2AAANkzNE3whLqUAAAAAElFTkSuQmCC">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA+UlEQVR4nGNgGGDAiE2QPy/sP60s/DhpFYqdKBzZeaVUs/jThYdEOYKJFpYzMDAw8BnI45RDDmEmbAoeJXaRZSkp+mCOYIRxYC5+lNjFIDe/jCwHoOuHOUggPxynehZchjz69p5ky+W4BEnWgz0KyLCcXH1YQ0COS5CsaCAn7WANAXLTADn6RtPAaBoYTQPYo4AMn5CrD2sUUOIIUgHWEKAnGHXAqAMGnwMoaY6Rox+lHCC3MYrNDGIdAg8B5HY8OaGArgdfvwAZwFvFyIIfJq7E25LFBsjRA3cANkfQA3yctIqRCZlDb8sZGNByAb0cgbVvSC9HoJsPAJFhcqPLWbJBAAAAAElFTkSuQmCC">
 <link rel="icon" type="image/png" sizes="16x16" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAjElEQVR4nGOUnVf6n4FE8OnCQwYGBgaGj5NWMTKRqhkZ8OeF/WdBFjgSXolTsc3KdqzicAOOhFfiVIRPHm6Azcr2IeoCeCzg04xPHm6AHJcgXgNwybMQowgfoCghUc+AR4ldZBvAwsDAwCA3v4zhUWIXg9z8MqyK8MkxUpIbGRgYGBgZGCC5ilRDYAAA2TM0TfCEupQAAAAASUVORK5CYII=">
@@ -223,7 +223,159 @@ html,body{height:100%;background:var(--bg);font-family:var(--font);color:var(--t
 /* TOAST */
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--teal-dd);color:white;padding:10px 20px;border-radius:24px;font-size:13px;font-weight:500;z-index:200;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
+
+/* ===== Componentes nuevos: herramientas admin + seguimiento ===== */
+.admin-tools{padding:14px 16px 4px}
+.admin-tools-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.admin-tools-title{font-size:13px;font-weight:700;color:var(--teal-dd)}
+.admin-logout{background:none;border:none;color:var(--coral);font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font)}
+.admin-tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tool-tile{display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--white);border:1px solid var(--gray-ll);border-radius:var(--radius);cursor:pointer;font-family:var(--font);font-size:13px;font-weight:600;color:var(--text);text-align:left;transition:transform .12s ease,box-shadow .12s ease}
+.tool-tile:active{transform:scale(.97)}
+.tool-ico{width:34px;height:34px;min-width:34px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--teal-l);font-size:16px;color:var(--teal-dd);font-weight:700}
+.tool-ico.coral{background:var(--coral-l)}
+.tool-ico.green{background:var(--teal-ll)}
+.tool-ico.amber{background:var(--amber-l)}
+
+#modal-seguimiento .modal{max-height:92vh;overflow-y:auto}
+.seg-filtros{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.seg-filtros label{font-size:12px;color:var(--text2);font-weight:500;display:block}
+.seg-filtros select{width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--gray-ll);border-radius:var(--radius-sm);font-family:var(--font);font-size:13px;background:var(--white);color:var(--text)}
+.seg-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.seg-kpi{background:var(--gray-l);border-radius:var(--radius-sm);padding:10px 6px;text-align:center}
+.seg-kpi b{display:block;font-size:20px;font-weight:700;color:var(--teal-dd)}
+.seg-kpi span{font-size:10px;color:var(--text3)}
+.seg-kpi.warn{background:var(--coral-l)}
+.seg-kpi.warn b{color:var(--coral)}
+.seg-kpi.ok{background:var(--teal-l)}
+.seg-ok{background:var(--teal-l);color:var(--teal-dd);border-radius:var(--radius-sm);padding:12px;font-size:13px;font-weight:600;margin-bottom:12px}
+.seg-lista{max-height:34vh;overflow-y:auto;margin-bottom:12px}
+.seg-item{border:1px solid var(--gray-ll);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px;background:var(--white)}
+.seg-item-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.seg-item-punto{font-weight:600;font-size:13px}
+.seg-racha{font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;background:var(--amber-l);color:var(--amber);white-space:nowrap}
+.seg-racha.alta{background:var(--coral-l);color:var(--coral)}
+.seg-item-sub{font-size:12px;color:var(--text2);margin-top:3px}
+.seg-item-fechas{font-size:11px;color:var(--coral);margin-top:5px}
+.seg-mas{font-size:12px;color:var(--text3);text-align:center;padding:4px}
+.seg-pdf{display:block;padding:11px;background:var(--teal-d);color:#fff;text-align:center;border-radius:var(--radius-sm);text-decoration:none;font-weight:500;font-size:14px;margin-bottom:12px}
+/* Correcciones: el avatar "?" heredaba el relleno de .empty (óvalos) y las tarjetas iban pegadas al borde */
+.persona-avatar.empty{padding:0;font-size:10px;line-height:1}
+#lista-turnos{padding:6px 16px 20px}
+
 </style>
+<style id="tema-v2">
+/* ============================================================
+   TEMA v2 · capa visual (solo apariencia, no toca la lógica)
+   Para volver al diseño anterior basta con borrar este bloque
+   completo (desde su etiqueta de apertura con id "tema-v2" hasta su cierre)
+   ============================================================ */
+:root{
+  --font-title:'Plus Jakarta Sans','DM Sans',sans-serif;
+  --radius:16px;--radius-sm:12px;
+  --shadow:0 2px 10px rgba(15,80,62,.08);
+  --shadow-lg:0 14px 40px rgba(6,50,40,.28);
+  --grad:linear-gradient(135deg,#0B5C47 0%,#12896A 55%,#1D9E75 100%);
+  --line:#DCE7E2;
+  --bg:#EEF3F0;
+}
+html,body{background:radial-gradient(900px 420px at 50% -80px,#D5EEE3 0%,#EEF3F0 70%) fixed}
+.app{background:#FAFCFB;box-shadow:0 0 70px rgba(6,50,40,.14)}
+
+/* ── Cabecera ── */
+.header{background:var(--grad);padding:50px 18px 22px;border-radius:0 0 28px 28px;overflow:hidden;z-index:11;box-shadow:0 8px 22px rgba(8,80,65,.28)}
+.header::before{content:"";position:absolute;right:-50px;top:-50px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.20),rgba(255,255,255,0) 70%)}
+.header::after{content:"";position:absolute;left:-40px;bottom:-70px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),rgba(255,255,255,0) 70%)}
+.header > *{position:relative;z-index:1}
+.header-icon{width:46px;height:46px;min-width:46px;border-radius:14px !important;box-shadow:0 0 0 2px rgba(255,255,255,.5),0 4px 12px rgba(0,0,0,.25)}
+.header-icon img{width:46px !important;height:46px !important;border-radius:14px !important}
+.header h1{font-family:var(--font-title);font-size:17px;font-weight:800;letter-spacing:-.2px}
+.header p{opacity:.85;font-weight:500}
+.admin-btn{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:7px 14px;font-weight:600;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+/* ── Navegación en píldoras (desliza si hay muchas pestañas) ── */
+.nav{background:transparent;border-bottom:none;padding:12px 12px 4px;gap:6px;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{flex:1 0 auto;min-width:62px;padding:8px 10px;border-radius:14px;border-bottom:none;gap:2px;font-weight:600;transition:background .2s,color .2s}
+.nav-btn .nav-icon{font-size:18px;transition:transform .2s}
+.nav-btn.active{background:var(--teal-l);color:var(--teal-dd);border-bottom:none;box-shadow:inset 0 0 0 1px rgba(29,158,117,.28)}
+.nav-btn.active .nav-icon{transform:translateY(-1px) scale(1.1)}
+
+/* ── Búsqueda, filtros y selector de vista ── */
+.search-wrap{background:transparent;border-bottom:none;padding:8px 16px 4px}
+.search-input{border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow)}
+.search-input:focus{border-color:var(--teal);box-shadow:0 0 0 4px rgba(29,158,117,.15)}
+.chip{border:1.5px solid var(--line);font-weight:600;padding:6px 14px;box-shadow:0 1px 3px rgba(15,80,62,.06)}
+.chip.active{background:var(--teal-d);color:#fff;border-color:var(--teal-d)}
+.view-toggle{background:#E5EEEA;padding:4px;border-radius:14px;gap:4px}
+.view-btn{border:none;background:transparent;border-radius:11px;font-weight:600}
+.view-btn.active{background:#fff;color:var(--teal-dd);box-shadow:0 1px 4px rgba(15,80,62,.15);border:none}
+
+/* ── Tarjetas de turnos ── */
+.card{border:none;border-left:none;border-radius:18px;padding:16px 16px 16px 20px;position:relative;overflow:hidden;box-shadow:0 2px 12px rgba(15,60,48,.07),0 0 0 1px rgba(15,110,86,.06)}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--gray-ll)}
+.card.disponible::before{background:linear-gradient(180deg,#1D9E75,#5DCAA5)}
+.card.asignado::before{background:linear-gradient(180deg,#EF9F27,#FAC775)}
+.card.reunion::before{background:#B4B2A9}
+.card-dia{font-family:var(--font-title);font-weight:700;font-size:16px}
+.card-horario{font-weight:600}
+.badge,.gt-badge{padding:4px 10px;font-weight:600}
+.badge::before,.gt-badge::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:middle}
+.persona-avatar{background:linear-gradient(135deg,#E1F5EE,#BFE9D8)}
+.btn-solicitar{background:var(--grad);color:#fff;border:none;border-radius:12px;padding:11px;font-weight:600;box-shadow:0 4px 12px rgba(18,137,106,.28)}
+.btn-solicitar:hover{background:var(--grad);filter:brightness(1.05)}
+.btn-solicitar:disabled{background:var(--gray-l);color:var(--text3);box-shadow:none;filter:none}
+.btn-liberar{border-radius:12px;padding:10px;font-weight:600}
+.btn-editar{border-radius:12px;background:#fff;font-weight:600}
+
+/* ── Vista por punto ── */
+.grupo-punto{border:none;border-radius:18px;box-shadow:0 2px 12px rgba(15,60,48,.08),0 0 0 1px rgba(15,110,86,.06)}
+.grupo-header{background:var(--grad);padding:14px 16px}
+.grupo-titulo{font-family:var(--font-title);font-weight:700}
+.gt-btn{border-radius:10px;font-weight:600}
+
+/* ── Formularios ── */
+.form-title{font-family:var(--font-title);font-weight:800;font-size:17px;color:var(--teal-dd)}
+.form-group label{font-weight:600}
+.form-group input,.form-group select,.form-group textarea{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--teal);box-shadow:0 0 0 4px rgba(29,158,117,.15)}
+.radio-opt{border:1.5px solid var(--line);border-radius:12px;padding:9px 14px;font-weight:500}
+.radio-opt:has(input:checked){background:var(--teal-l);border-color:var(--teal);color:var(--teal-dd);font-weight:600}
+.btn-primary{background:var(--grad);border-radius:14px;padding:14px;font-family:var(--font-title);font-weight:700;box-shadow:0 6px 16px rgba(18,137,106,.30)}
+.btn-primary:hover{background:var(--grad);filter:brightness(1.05)}
+.btn-primary:disabled{background:var(--gray);box-shadow:none;filter:none}
+
+/* ── Estadísticas, historial, custodia, solicitudes ── */
+.section-label{color:var(--teal-d);font-weight:700;letter-spacing:.08em;display:flex;align-items:center;gap:8px}
+.section-label::before{content:"";width:16px;height:3px;border-radius:2px;background:var(--teal)}
+.stat{background:#fff;border-radius:16px;box-shadow:var(--shadow);border:1px solid rgba(15,110,86,.07);position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--grad)}
+.stat-value{font-family:var(--font-title);font-weight:800}
+.stat-card-pub,.sol-card{border:1px solid rgba(15,110,86,.08);border-radius:16px;box-shadow:var(--shadow)}
+.pub-nombre{font-family:var(--font-title);font-weight:700}
+.hist-card{background:#fff;border:1px solid rgba(15,110,86,.08);border-radius:14px;box-shadow:var(--shadow)}
+.cust-card{border:none;border-radius:18px;box-shadow:var(--shadow),inset 5px 0 0 var(--teal);padding-left:20px}
+.cust-punto{font-family:var(--font-title);font-weight:700}
+.tool-tile{border:1px solid rgba(15,110,86,.10);box-shadow:var(--shadow)}
+.admin-tools-title{font-family:var(--font-title);font-weight:800;font-size:14px}
+
+/* ── Ventanas emergentes y avisos ── */
+.modal-bg{background:rgba(8,40,32,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:tv2fade .2s ease}
+.modal{border-radius:22px;max-width:380px;box-shadow:var(--shadow-lg);animation:tv2pop .24s cubic-bezier(.2,.9,.3,1.15)}
+.modal h3{font-family:var(--font-title);font-weight:800;font-size:18px;color:var(--teal-dd)}
+.btn-teal{background:var(--grad);border-radius:12px;padding:11px;font-weight:600;box-shadow:0 4px 12px rgba(18,137,106,.28)}
+.btn-teal:disabled{opacity:.7;box-shadow:none}
+.btn-sec{border-radius:12px;padding:11px;font-weight:600}
+.toast{background:rgba(8,70,56,.96);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:16px;box-shadow:var(--shadow-lg);padding:12px 20px;bottom:28px}
+/* filtros alineados con el buscador y con aire antes de las tarjetas */
+.search-wrap{padding-bottom:10px}
+.search-wrap .chips{padding:10px 0 2px}
+.gt-dia{font-family:var(--font-title);font-weight:700}
+@keyframes tv2fade{from{opacity:0}to{opacity:1}}
+@keyframes tv2pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.modal-bg,.modal{animation:none}}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -378,15 +530,19 @@ html,body{height:100%;background:var(--bg);font-family:var(--font);color:var(--t
 
   <!-- SCREEN: ADMIN (oculta, se activa con clave) -->
   <div id="screen-admin" class="screen">
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px 0">
-      <span style="font-size:11px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.05em">Solicitudes de turnos</span>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-        <button onclick="abrirCrearTurno()" style="font-size:12px;color:var(--teal-dd);background:var(--teal-l);border:1px solid var(--teal);border-radius:20px;padding:4px 12px;cursor:pointer;font-family:var(--font)">＋ Nuevo turno</button>
-        <button onclick="abrirInformeTurnos()" style="font-size:12px;color:#993C1D;background:#FAECE7;border:1px solid #F0997B;border-radius:20px;padding:4px 12px;cursor:pointer;font-family:var(--font)">📄 Informe</button>
-        <button onclick="abrirInformeLibres()" style="font-size:12px;color:#085041;background:#9FE1CB;border:1px solid #1D9E75;border-radius:20px;padding:4px 12px;cursor:pointer;font-family:var(--font)">🟢 Libres</button>
-        <button onclick="cerrarSesionAdmin()" style="font-size:12px;color:var(--coral);background:none;border:none;cursor:pointer;font-family:var(--font)">🔒 Cerrar sesión</button>
+    <div class="admin-tools">
+      <div class="admin-tools-head">
+        <span class="admin-tools-title">Herramientas del administrador</span>
+        <button class="admin-logout" onclick="cerrarSesionAdmin()">🔒 Cerrar sesión</button>
+      </div>
+      <div class="admin-tools-grid">
+        <button class="tool-tile" onclick="abrirCrearTurno()"><span class="tool-ico">＋</span><span class="tool-txt">Nuevo turno</span></button>
+        <button class="tool-tile" onclick="abrirInformeTurnos()"><span class="tool-ico coral">📄</span><span class="tool-txt">Informe general</span></button>
+        <button class="tool-tile" onclick="abrirInformeLibres()"><span class="tool-ico green">🟢</span><span class="tool-txt">Turnos libres</span></button>
+        <button class="tool-tile" onclick="abrirInformeSeguimiento()"><span class="tool-ico amber">📉</span><span class="tool-txt">Seguimiento</span></button>
       </div>
     </div>
+    <div class="section-label">Solicitudes de turnos</div>
     <div class="cards" id="lista-solicitudes"><div class="loader"><div class="spinner"></div></div></div>
   </div>
 
@@ -424,6 +580,40 @@ html,body{height:100%;background:var(--bg);font-family:var(--font);color:var(--t
 
 
 
+
+
+<!-- MODAL SEGUIMIENTO -->
+<div class="modal-bg hidden" id="modal-seguimiento">
+  <div class="modal">
+    <h3>📉 Seguimiento de cumplimiento</h3>
+    <p style="font-size:13px;color:#5F5E5A;margin-bottom:14px">
+      Detecta turnos con varias jornadas <strong>seguidas</strong> reportadas como <strong>no cumplidas</strong> en los registros de novedad.
+    </p>
+    <div class="seg-filtros">
+      <label>Jornadas seguidas
+        <select id="seg-minimo">
+          <option value="2">2 o más</option>
+          <option value="3" selected>3 o más</option>
+          <option value="4">4 o más</option>
+          <option value="5">5 o más</option>
+        </select>
+      </label>
+      <label>Periodo
+        <select id="seg-dias">
+          <option value="30">Últimos 30 días</option>
+          <option value="60">Últimos 60 días</option>
+          <option value="90" selected>Últimos 90 días</option>
+          <option value="180">Últimos 6 meses</option>
+        </select>
+      </label>
+    </div>
+    <div id="seg-resultado" style="display:none"></div>
+    <div class="modal-btns">
+      <button class="btn-sec" onclick="cerrarModal('modal-seguimiento')">Cerrar</button>
+      <button class="btn-teal" id="btn-generar-seg" onclick="generarInformeSeguimiento()">Generar informe</button>
+    </div>
+  </div>
+</div>
 
 <!-- MODAL INFORME LIBRES -->
 <div class="modal-bg hidden" id="modal-libres">
@@ -654,7 +844,11 @@ function showScreen(id, btn) {
   document.querySelectorAll(".screen").forEach(function(s){ s.classList.remove("active"); });
   document.querySelectorAll(".nav-btn").forEach(function(b){ b.classList.remove("active"); });
   document.getElementById("screen-" + id).classList.add("active");
-  if (btn) btn.classList.add("active");
+  if (!btn) btn = document.querySelector('.nav-btn[onclick*="\'' + id + '\'"]');
+  if (btn) {
+    btn.classList.add("active");
+    if (btn.scrollIntoView) btn.scrollIntoView({behavior: "smooth", inline: "center", block: "nearest"});
+  }
   if (id === "historial" && novedadesCache.length === 0) cargarHistorial();
   if (id === "custodia") cargarCustodia();
   if (id === "novedad" && !document.getElementById("nov-punto").value) onNovFechaCambia();
@@ -695,7 +889,7 @@ function renderTurnosPorPunto(lista) {
     var turnos     = grupos[lugar];
     var asignados  = turnos.filter(function(t){ return t.estado === "asignado"; }).length;
     var disponibles= turnos.filter(function(t){ return t.estado === "disponible"; }).length;
-    var metaTxt    = asignados + " asignados" + (disponibles > 0 ? " · " + disponibles + " disponibles" : "");
+    var metaTxt    = asignados + (asignados === 1 ? " asignado" : " asignados") + (disponibles > 0 ? " · " + disponibles + (disponibles === 1 ? " disponible" : " disponibles") : "");
     var grupoId    = "grupo-" + lugar.replace(/[^a-zA-Z0-9]/g, "_");
 
     // Header del grupo
@@ -705,7 +899,7 @@ function renderTurnosPorPunto(lista) {
     var header = document.createElement("div");
     header.className = "grupo-header";
     header.innerHTML = '<div><div class="grupo-titulo">📍 ' + lugar + '</div>'
-      + '<div class="grupo-meta">' + metaTxt + ' · ' + turnos.length + ' turnos</div></div>'
+      + '<div class="grupo-meta">' + metaTxt + ' · ' + turnos.length + (turnos.length === 1 ? ' turno' : ' turnos') + '</div></div>'
       + '<span class="grupo-toggle" id="toggle-' + grupoId + '">▾</span>';
     header.onclick = function(){ toggleGrupo(grupoId); };
 
@@ -1113,6 +1307,100 @@ function generarInformeTurnos() {
     });
 }
 
+
+
+// ── SEGUIMIENTO DE CUMPLIMIENTO (ADMIN) ────────────────────
+function segEl(tag, cls, txt) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (txt != null) n.textContent = txt;
+  return n;
+}
+
+function fechaCortaISO(iso) {
+  var p = String(iso).split("-");
+  return p.length === 3 ? p[2] + "/" + p[1] : String(iso);
+}
+
+function abrirInformeSeguimiento() {
+  var res = document.getElementById("seg-resultado");
+  res.style.display = "none";
+  res.innerHTML = "";
+  var btn = document.getElementById("btn-generar-seg");
+  btn.textContent = "Generar informe";
+  btn.disabled = false;
+  document.getElementById("modal-seguimiento").classList.remove("hidden");
+}
+
+function generarInformeSeguimiento() {
+  var btn = document.getElementById("btn-generar-seg");
+  btn.disabled = true;
+  btn.textContent = "Analizando...";
+  api({
+    action: "generarInformeSeguimiento",
+    clave: adminClave,
+    minimo: document.getElementById("seg-minimo").value,
+    dias: document.getElementById("seg-dias").value
+  }).then(function (res) {
+    btn.disabled = false;
+    btn.textContent = "Generar de nuevo";
+    if (!res.ok) { toast("Error: " + res.error); return; }
+    renderSeguimiento(res);
+  }).catch(function () {
+    btn.disabled = false;
+    btn.textContent = "Generar informe";
+    toast("Sin conexión. Intenta de nuevo.");
+  });
+}
+
+function renderSeguimiento(res) {
+  var r = res.resumen;
+  var cont = document.getElementById("seg-resultado");
+  cont.innerHTML = "";
+  cont.style.display = "block";
+
+  var kpis = segEl("div", "seg-kpis");
+  [
+    [String(r.alertas), "en alerta", r.alertas ? "warn" : "ok"],
+    [String(r.turnos_con_reporte), "con reportes", ""],
+    [r.cumplimiento === null ? "—" : r.cumplimiento + "%", "cumplimiento", ""]
+  ].forEach(function (k) {
+    var box = segEl("div", "seg-kpi" + (k[2] ? " " + k[2] : ""));
+    box.appendChild(segEl("b", "", k[0]));
+    box.appendChild(segEl("span", "", k[1]));
+    kpis.appendChild(box);
+  });
+  cont.appendChild(kpis);
+
+  if (!res.lista.length) {
+    cont.appendChild(segEl("div", "seg-ok",
+      "✅ Ningún turno tiene " + r.minimo + " o más jornadas seguidas sin cumplirse en los últimos " + r.dias + " días."));
+  } else {
+    var lista = segEl("div", "seg-lista");
+    res.lista.slice(0, 8).forEach(function (it) {
+      var row = segEl("div", "seg-item");
+      var top = segEl("div", "seg-item-top");
+      top.appendChild(segEl("span", "seg-item-punto", "📍 " + it.lugar));
+      top.appendChild(segEl("span", "seg-racha" + (it.racha > r.minimo ? " alta" : ""), it.racha + " seguidas"));
+      row.appendChild(top);
+      var hor = String(it.horario).replace(/DE:\s*/i, "").replace(/\s*A:\s*/i, " – ");
+      row.appendChild(segEl("div", "seg-item-sub", it.dia + " · " + hor));
+      var quien = [it.persona_1, it.persona_2].filter(Boolean).join(" / ");
+      if (quien) row.appendChild(segEl("div", "seg-item-sub", "👥 " + quien));
+      row.appendChild(segEl("div", "seg-item-fechas",
+        "Sin cumplir: " + it.fechas.slice(0, 5).map(fechaCortaISO).join(" · ") + (it.fechas.length > 5 ? " …" : "")));
+      lista.appendChild(row);
+    });
+    if (res.lista.length > 8) lista.appendChild(segEl("div", "seg-mas", "y " + (res.lista.length - 8) + " más en el PDF"));
+    cont.appendChild(lista);
+  }
+
+  var a = segEl("a", "seg-pdf", "⬇ Descargar PDF");
+  a.href = res.pdf_url;
+  a.target = "_blank";
+  a.rel = "noopener";
+  cont.appendChild(a);
+}
 
 
 // ── INFORME TURNOS LIBRES (ADMIN) ──────────────────────────
